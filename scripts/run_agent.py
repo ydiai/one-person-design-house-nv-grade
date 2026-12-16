@@ -10,24 +10,48 @@ def load_text(path: str) -> str:
     return p.read_text(encoding="utf-8") if p.exists() else ""
 
 
+def get_llm_config() -> tuple[str, str, str, dict]:
+    openrouter_key = os.getenv("OPENROUTER_API_KEY", "").strip()
+    llm_key = os.getenv("LLM_API_KEY", "").strip()
+    configured_base_url = os.getenv("LLM_BASE_URL", "").strip()
+
+    use_openrouter = bool(openrouter_key) or ("openrouter.ai" in configured_base_url.lower())
+    api_key = openrouter_key or llm_key
+
+    if use_openrouter:
+        base_url = (configured_base_url or "https://openrouter.ai/api/v1").rstrip("/")
+        model = os.getenv("OPENROUTER_MODEL") or os.getenv("LLM_MODEL") or "openai/gpt-4o-mini"
+    else:
+        base_url = (configured_base_url or "https://api.openai.com/v1").rstrip("/")
+        model = os.getenv("LLM_MODEL") or "gpt-4o-mini"
+
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json",
+    }
+    if use_openrouter:
+        referer = os.getenv("OPENROUTER_REFERER") or os.getenv("GITHUB_SERVER_URL", "https://github.com")
+        repo = os.getenv("GITHUB_REPOSITORY", "one-person-design-house")
+        title = os.getenv("OPENROUTER_TITLE") or f"One-Person Design House ({repo})"
+        headers["HTTP-Referer"] = referer
+        headers["X-Title"] = title
+
+    return api_key, base_url, model, headers
+
+
 def call_llm(system_prompt: str, user_prompt: str) -> str:
-    api_key = os.getenv("LLM_API_KEY", "").strip()
-    base_url = os.getenv("LLM_BASE_URL", "https://api.openai.com/v1").rstrip("/")
-    model = os.getenv("LLM_MODEL", "gpt-4o-mini")
+    api_key, base_url, model, headers = get_llm_config()
 
     if not api_key:
         return (
-            "⚠️ 尚未設定 `LLM_API_KEY` Secret，目前以離線規則模式輸出摘要。\n\n"
-            "請到 GitHub Repo `Settings -> Secrets and variables -> Actions` 新增 `LLM_API_KEY` 以啟用完整 AI Agent 分析。\n\n"
+            "⚠️ 尚未設定 `OPENROUTER_API_KEY` 或 `LLM_API_KEY` Secret，目前以離線規則模式輸出摘要。\n\n"
+            "請到 GitHub Repo `Settings -> Secrets and variables -> Actions` 新增 `OPENROUTER_API_KEY`（或 `LLM_API_KEY`）以啟用完整 AI Agent 分析。\n\n"
             f"### 系統收到的上下文摘要\n{user_prompt[:1200]}"
         )
 
     resp = requests.post(
         f"{base_url}/chat/completions",
-        headers={
-            "Authorization": f"Bearer {api_key}",
-            "Content-Type": "application/json",
-        },
+        headers=headers,
         json={
             "model": model,
             "messages": [
