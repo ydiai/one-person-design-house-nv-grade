@@ -1,6 +1,9 @@
 name: SoC Gate Audit (C03 Extended)
 
 on:
+  workflow_run:
+    workflows: ["Daily PM Sync & Blocker Report"]
+    types: [completed]
   workflow_dispatch:
     inputs:
       gate_stage:
@@ -20,10 +23,13 @@ permissions:
 
 jobs:
   gate-audit:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_branch || github.ref }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -35,18 +41,21 @@ jobs:
 
       - name: Run Gate Audit
         env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           LLM_BASE_URL: ${{ vars.LLM_BASE_URL || 'https://api.openai.com/v1' }}
           LLM_MODEL: ${{ vars.LLM_MODEL || 'gpt-4o-mini' }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
+          GATE_STAGE: ${{ github.event.inputs.gate_stage || 'gate_1_spec_freeze' }}
         run: |
-          python scripts/gate_audit.py --gate "${{ github.event.inputs.gate_stage }}"
+          python scripts/gate_audit.py --gate "$GATE_STAGE"
 
       - name: Commit Gate Audit Report
         run: |
           git config user.name "gate-audit-agent[bot]"
           git config user.email "gate-audit-agent[bot]@users.noreply.github.com"
           git add program/gate_reports/
-          git diff --staged --quiet || git commit -m "docs(gate): audit report for ${{ github.event.inputs.gate_stage }}"
+          git diff --staged --quiet || git commit -m "docs(gate): audit report for ${GATE_STAGE}"
           git push
