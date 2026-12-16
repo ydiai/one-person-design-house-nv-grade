@@ -1,6 +1,9 @@
 name: Issue Generator Agent (NVIDIA-Grade Challenge Mode)
 
 on:
+  schedule:
+    # 台北時間每日 16:00 (UTC+8) = UTC 08:00
+    - cron: '0 8 * * *'
   workflow_dispatch:
     inputs:
       source_mode:
@@ -60,13 +63,14 @@ jobs:
       - name: Run NVIDIA-Grade Issue Generator Agent
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
           LLM_BASE_URL: ${{ vars.LLM_BASE_URL || 'https://api.openai.com/v1' }}
           LLM_MODEL: ${{ vars.LLM_MODEL || 'gpt-4o-mini' }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-          SOURCE_MODE: ${{ github.event.inputs.source_mode }}
-          TARGET_DOMAIN: ${{ github.event.inputs.domain }}
-          DIFFICULTY: ${{ github.event.inputs.difficulty }}
-          CUSTOM_PROMPT: ${{ github.event.inputs.custom_prompt }}
+          SOURCE_MODE: ${{ github.event.inputs.source_mode || 'autonomous_challenge' }}
+          TARGET_DOMAIN: ${{ github.event.inputs.domain || 'all' }}
+          DIFFICULTY: ${{ github.event.inputs.difficulty || 'nvidia-tapeout-killer' }}
+          CUSTOM_PROMPT: ${{ github.event.inputs.custom_prompt || '' }}
         run: |
           python scripts/issue_generator.py
