@@ -10,37 +10,52 @@ def load_text(path: str) -> str:
     return p.read_text(encoding="utf-8") if p.exists() else ""
 
 
-def get_llm_config() -> tuple[str, str, str, dict]:
-    openrouter_key = os.getenv("OPENROUTER_API_KEY", "").strip()
-    llm_key = os.getenv("LLM_API_KEY", "").strip()
-    configured_base_url = os.getenv("LLM_BASE_URL", "").strip()
+def get_llm_config() -> tuple[str, str, str, dict, bool]:
+    openrouter_key = (os.getenv("OPENROUTER_API_KEY") or "").strip()
+    llm_key = (os.getenv("LLM_API_KEY") or "").strip()
+    configured_base_url = (os.getenv("LLM_BASE_URL") or "").strip()
 
-    use_openrouter = bool(openrouter_key) or ("openrouter.ai" in configured_base_url.lower())
+    if configured_base_url:
+        use_openrouter = "openrouter.ai" in configured_base_url.lower()
+        base_url = configured_base_url.rstrip("/")
+    elif openrouter_key:
+        use_openrouter = True
+        base_url = "https://openrouter.ai/api/v1"
+    else:
+        use_openrouter = False
+        base_url = "https://api.openai.com/v1"
+
     api_key = openrouter_key or llm_key
 
     if use_openrouter:
-        base_url = (configured_base_url or "https://openrouter.ai/api/v1").rstrip("/")
-        model = os.getenv("OPENROUTER_MODEL") or os.getenv("LLM_MODEL") or "openai/gpt-4o-mini"
+        model = (
+            os.getenv("OPENROUTER_MODEL")
+            or os.getenv("LLM_MODEL")
+            or "openai/gpt-4o-mini"
+        ).strip()
     else:
-        base_url = (configured_base_url or "https://api.openai.com/v1").rstrip("/")
-        model = os.getenv("LLM_MODEL") or "gpt-4o-mini"
+        model = (os.getenv("LLM_MODEL") or "gpt-4o-mini").strip()
 
     headers = {
         "Authorization": f"Bearer {api_key}",
         "Content-Type": "application/json",
     }
     if use_openrouter:
-        referer = os.getenv("OPENROUTER_REFERER") or os.getenv("GITHUB_SERVER_URL", "https://github.com")
-        repo = os.getenv("GITHUB_REPOSITORY", "one-person-design-house")
-        title = os.getenv("OPENROUTER_TITLE") or f"One-Person Design House ({repo})"
+        referer = (
+            os.getenv("OPENROUTER_REFERER")
+            or os.getenv("GITHUB_SERVER_URL")
+            or "https://github.com"
+        ).strip()
+        repo = (os.getenv("GITHUB_REPOSITORY") or "one-person-design-house").strip()
+        title = (os.getenv("OPENROUTER_TITLE") or f"One-Person Design House ({repo})").strip()
         headers["HTTP-Referer"] = referer
         headers["X-Title"] = title
 
-    return api_key, base_url, model, headers
+    return api_key, base_url, model, headers, use_openrouter
 
 
 def call_llm(system_prompt: str, user_prompt: str) -> str:
-    api_key, base_url, model, headers = get_llm_config()
+    api_key, base_url, model, headers, use_openrouter = get_llm_config()
 
     if not api_key:
         return (
@@ -49,6 +64,7 @@ def call_llm(system_prompt: str, user_prompt: str) -> str:
             f"### 系統收到的上下文摘要\n{user_prompt[:1200]}"
         )
 
+    print(f"Calling LLM endpoint: {base_url}/chat/completions (model={model}, openrouter={use_openrouter})")
     resp = requests.post(
         f"{base_url}/chat/completions",
         headers=headers,
@@ -60,10 +76,16 @@ def call_llm(system_prompt: str, user_prompt: str) -> str:
             ],
             "temperature": 0.2,
         },
-        timeout=60,
+        timeout=90,
     )
+    if not resp.ok:
+        print(f"LLM API error ({resp.status_code}): {resp.text[:1000]}")
     resp.raise_for_status()
-    return resp.json()["choices"][0]["message"]["content"]
+    data = resp.json()
+    choices = data.get("choices") or []
+    if not choices or "message" not in choices[0]:
+        raise RuntimeError(f"Unexpected LLM response payload: {str(data)[:1000]}")
+    return choices[0]["message"]["content"]
 
 
 def fetch_github_issues(repo: str, token: str):
@@ -79,6 +101,7 @@ def fetch_github_issues(repo: str, token: str):
         timeout=30,
     )
     if resp.status_code != 200:
+        print(f"Warning: failed to fetch open issues ({resp.status_code}): {resp.text[:500]}")
         return []
     return [i for i in resp.json() if "pull_request" not in i]
 
@@ -93,6 +116,8 @@ def fetch_single_issue(repo: str, token: str, number: int):
         },
         timeout=30,
     )
+    if not resp.ok:
+        print(f"GitHub fetch issue #{number} error ({resp.status_code}): {resp.text[:500]}")
     resp.raise_for_status()
     return resp.json()
 
@@ -108,6 +133,8 @@ def post_issue_comment(repo: str, token: str, number: int, body: str):
         json={"body": body},
         timeout=30,
     )
+    if not resp.ok:
+        print(f"GitHub post comment on #{number} error ({resp.status_code}): {resp.text[:500]}")
     resp.raise_for_status()
 
 
