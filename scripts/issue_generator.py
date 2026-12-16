@@ -228,7 +228,7 @@ def create_issue(repo: str, token: str, title: str, body: str, labels: list[str]
         "Authorization": f"Bearer {token}",
         "Accept": "application/vnd.github+json",
     }
-    payload = {"title": title, "body": body}
+    payload = {"title": title[:250], "body": body}
     if labels:
         payload["labels"] = labels
 
@@ -238,11 +238,23 @@ def create_issue(repo: str, token: str, title: str, body: str, labels: list[str]
         json=payload,
         timeout=30,
     )
+    if created.status_code == 422 and "labels" in payload:
+        print(f"422 with labels {payload['labels']}: {created.text}; retrying without labels...")
+        payload.pop("labels")
+        created = requests.post(
+            f"https://api.github.com/repos/{repo}/issues",
+            headers=headers,
+            json=payload,
+            timeout=30,
+        )
+
+    if not created.ok:
+        print("GitHub API error response:", created.status_code, created.text)
     created.raise_for_status()
     data = created.json()
     print(f"Created NVIDIA-grade issue #{data['number']}: {data['title']}")
     return data
-
+    
 
 def main():
     repo = os.getenv("GITHUB_REPOSITORY", "")
