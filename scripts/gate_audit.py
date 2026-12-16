@@ -1,8 +1,9 @@
 import argparse
 import datetime
 import pathlib
+import requests
 import yaml
-from run_agent import call_llm, load_text
+from run_agent import get_llm_config, load_text
 
 
 GATE_CRITERIA = {
@@ -65,6 +66,32 @@ def evaluate_automated_checks(gate: str) -> list[str]:
     return results
 
 
+def call_gate_llm(system_prompt: str, user_prompt: str) -> str:
+    api_key, base_url, model, headers = get_llm_config()
+    if not api_key:
+        return (
+            "⚠️ 尚未設定 `OPENROUTER_API_KEY` 或 `LLM_API_KEY` Secret，目前僅輸出自動化指標檢查結果。\n\n"
+            "請到 GitHub Repo `Settings -> Secrets and variables -> Actions` 新增 `OPENROUTER_API_KEY`（或 `LLM_API_KEY`）以啟用 PM Agent 關卡判定。\n\n"
+            f"### 系統收到的審查輸入\n{user_prompt[:1200]}"
+        )
+
+    resp = requests.post(
+        f"{base_url}/chat/completions",
+        headers=headers,
+        json={
+            "model": model,
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+            "temperature": 0.2,
+        },
+        timeout=60,
+    )
+    resp.raise_for_status()
+    return resp.json()["choices"][0]["message"]["content"]
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--gate", required=True, choices=list(GATE_CRITERIA.keys()))
@@ -80,7 +107,7 @@ def main():
         f"### 自動化指標檢查結果\n{auto_checks}\n\n"
         f"### 風險登錄表\n{load_text('program/risk_register.yaml')}\n"
     )
-    ai_review = call_llm(pm_prompt, user_prompt)
+    ai_review = call_gate_llm(pm_prompt, user_prompt)
     today = datetime.date.today().isoformat()
     out_dir = pathlib.Path("program/gate_reports")
     out_dir.mkdir(parents=True, exist_ok=True)
