@@ -30,14 +30,25 @@ GATE_CRITERIA = {
 }
 
 
-def evaluate_automated_checks(gate: str) -> list[str]:
-    spec_ok = pathlib.Path("program/spec/soc_spec_summary.md").exists()
-    dv = yaml.safe_load(load_text("program/dv/dv_status.yaml")) or {}
-    be = yaml.safe_load(load_text("program/be_dft/be_status.yaml")) or {}
-    post = yaml.safe_load(load_text("program/post_si/post_si_plan.yaml")) or {}
-    risks = (yaml.safe_load(load_text("program/risk_register.yaml")) or {}).get("risks", [])
+def _safe_yaml(path: str) -> dict:
+    data = yaml.safe_load(load_text(path))
+    return data if isinstance(data, dict) else {}
 
-    high_open_risks = [r for r in risks if r.get("severity") == "High" and r.get("status") == "Open"]
+
+def evaluate_automated_checks(gate: str) -> list[str]:
+    spec_path = pathlib.Path("program/spec/soc_spec_summary.md")
+    spec_ok = spec_path.exists() and bool(spec_path.read_text(encoding="utf-8").strip())
+    dv = _safe_yaml("program/dv/dv_status.yaml")
+    be = _safe_yaml("program/be_dft/be_status.yaml")
+    post = _safe_yaml("program/post_si/post_si_plan.yaml")
+    risks_data = _safe_yaml("program/risk_register.yaml")
+    raw_risks = risks_data.get("risks")
+    risks = raw_risks if isinstance(raw_risks, list) else []
+
+    high_open_risks = [
+        r for r in risks
+        if isinstance(r, dict) and r.get("severity") == "High" and r.get("status") == "Open"
+    ]
 
     results = []
     if gate == "gate_1_spec_freeze":
@@ -67,7 +78,7 @@ def evaluate_automated_checks(gate: str) -> list[str]:
 
 
 def call_gate_llm(system_prompt: str, user_prompt: str) -> str:
-    api_key, base_url, model, headers = get_llm_config()
+    api_key, base_url, model, headers, use_openrouter = get_llm_config()
     if not api_key:
         return (
             "⚠️ 尚未設定 `OPENROUTER_API_KEY` 或 `LLM_API_KEY` Secret，目前僅輸出自動化指標檢查結果。\n\n"
@@ -75,6 +86,7 @@ def call_gate_llm(system_prompt: str, user_prompt: str) -> str:
             f"### 系統收到的審查輸入\n{user_prompt[:1200]}"
         )
 
+    print(f"Calling Gate Audit LLM endpoint: {base_url}/chat/completions (model={model}, openrouter={use_openrouter})")
     resp = requests.post(
         f"{base_url}/chat/completions",
         headers=headers,
@@ -86,8 +98,10 @@ def call_gate_llm(system_prompt: str, user_prompt: str) -> str:
             ],
             "temperature": 0.2,
         },
-        timeout=60,
+        timeout=90,
     )
+    if not resp.ok:
+        print(f"Gate LLM API error ({resp.status_code}): {resp.text[:1000]}")
     resp.raise_for_status()
     return resp.json()["choices"][0]["message"]["content"]
 
