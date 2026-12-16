@@ -136,22 +136,49 @@ def resolve_domain(target_domain: str) -> str:
     return random.choice(["analog", "digital", "mixed-signal", "rf"])
 
 
+def get_llm_config() -> tuple[str, str, str, dict]:
+    openrouter_key = os.getenv("OPENROUTER_API_KEY", "").strip()
+    llm_key = os.getenv("LLM_API_KEY", "").strip()
+    configured_base_url = os.getenv("LLM_BASE_URL", "").strip()
+
+    use_openrouter = bool(openrouter_key) or ("openrouter.ai" in configured_base_url.lower())
+    api_key = openrouter_key or llm_key
+
+    if use_openrouter:
+        base_url = (configured_base_url or "https://openrouter.ai/api/v1").rstrip("/")
+        model = os.getenv("OPENROUTER_MODEL") or os.getenv("LLM_MODEL") or "openai/gpt-4o-mini"
+    else:
+        base_url = (configured_base_url or "https://api.openai.com/v1").rstrip("/")
+        model = os.getenv("LLM_MODEL") or "gpt-4o-mini"
+
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json",
+    }
+    if use_openrouter:
+        referer = os.getenv("OPENROUTER_REFERER") or os.getenv("GITHUB_SERVER_URL", "https://github.com")
+        repo = os.getenv("GITHUB_REPOSITORY", "one-person-design-house")
+        title = os.getenv("OPENROUTER_TITLE") or f"One-Person Design House ({repo})"
+        headers["HTTP-Referer"] = referer
+        headers["X-Title"] = title
+
+    return api_key, base_url, model, headers
+
+
 def call_llm_json(system_prompt: str, user_prompt: str, chosen_domain: str) -> dict:
-    api_key = os.getenv("LLM_API_KEY", "").strip()
-    base_url = os.getenv("LLM_BASE_URL", "https://api.openai.com/v1").rstrip("/")
-    model = os.getenv("LLM_MODEL", "gpt-4o-mini")
+    api_key, base_url, model, headers = get_llm_config()
 
     if not api_key:
         fallback = dict(OFFLINE_CHALLENGE_BANK[chosen_domain])
-        fallback["body"] += "\n\n> ℹ️ 目前未設定 `LLM_API_KEY`，已啟用內建 NVIDIA-Grade 領域考題庫產生此難題；設定 `LLM_API_KEY` 後可無限動態生成全新題目。"
+        fallback["body"] += (
+            "\n\n> ℹ️ 目前未設定 `OPENROUTER_API_KEY` 或 `LLM_API_KEY`，已啟用內建 NVIDIA-Grade 領域考題庫產生此難題；"
+            "設定後可透過 OpenRouter 或其他相容端點無限動態生成全新題目。"
+        )
         return fallback
 
     resp = requests.post(
         f"{base_url}/chat/completions",
-        headers={
-            "Authorization": f"Bearer {api_key}",
-            "Content-Type": "application/json",
-        },
+        headers=headers,
         json={
             "model": model,
             "messages": [
