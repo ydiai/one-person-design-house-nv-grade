@@ -1,4 +1,4 @@
 bringup_checklist_ready: true
-ate_vector_plan_ready: false
-yield_baseline_defined: false
+ate_vector_plan_ready: true
+yield_baseline_defined: true
 silicon_feedback_tickets: []
