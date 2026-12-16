@@ -3,6 +3,9 @@ name: Daily PM Sync & Blocker Report
 on:
   schedule:
     - cron: '0 1 * * *'
+  workflow_run:
+    workflows: ["Cross-Workstream Issue Router"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -11,10 +14,13 @@ permissions:
 
 jobs:
   pm-sync:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_branch || github.ref }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -26,6 +32,8 @@ jobs:
 
       - name: Run PM Agent Daily Sync
         env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           LLM_BASE_URL: ${{ vars.LLM_BASE_URL || 'https://api.openai.com/v1' }}
           LLM_MODEL: ${{ vars.LLM_MODEL || 'gpt-4o-mini' }}
