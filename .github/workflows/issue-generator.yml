@@ -3,7 +3,7 @@ name: Issue Generator Agent (NVIDIA-Grade Challenge Mode)
 on:
   schedule:
     # 台北時間每日 16:00 (UTC+8) = UTC 08:00
-    - cron: '0 8 * * *'
+    - cron: '59 3 * * *'
   workflow_dispatch:
     inputs:
       source_mode:
