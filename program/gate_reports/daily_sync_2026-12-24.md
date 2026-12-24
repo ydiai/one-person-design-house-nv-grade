@@ -9,68 +9,36 @@
 **current_gate:** "gate_1_spec_freeze"  
 
 ### Milestones
-- **M1: Gate 1 - Spec Freeze**
-  - **target_date:** 2026-12-28
-  - **status:** In Progress
-  - **dependencies:**
-    - Architecture & Register Map signed off
-    - PLL, SAR ADC & RF Transceiver link budget frozen
-
-- **M2: Gate 2 - RTL & AMS Behavioral Freeze**
-  - **target_date:** 2027-01-18
-  - **status:** Planned
-  - **dependencies:**
-    - Core RTL lint/CDC/UPF clean
-    - DV functional coverage >= 90%, zero P0/P1 bugs
-    - AMS co-simulation & RNM models verified
-
-- **M3: Gate 3 - Netlist & Analog Layout Freeze**
-  - **target_date:** 2027-02-08
-  - **status:** Planned
-  - **dependencies:**
-    - Synthesis + DFT netlist stable
-    - EM extraction & Post-layout simulation passed
-
-- **M4: Gate 4 - Tape-out**
-  - **target_date:** 2027-02-28
-  - **status:** Planned
-  - **dependencies:**
-    - P&R & Sign-off (STA/IR/EM/DRC/LVS) clean
-    - RF/Analog LVS/DRC & EM sign-off clean
+| ID  | Name                                   | Target Date   | Status       | Dependencies                                                                                  |
+|-----|----------------------------------------|---------------|--------------|-----------------------------------------------------------------------------------------------|
+| M1  | Gate 1 - Spec Freeze                  | 2026-12-28    | In Progress   | Architecture & Register Map signed off, PLL, SAR ADC & RF Transceiver link budget frozen     |
+| M2  | Gate 2 - RTL & AMS Behavioral Freeze   | 2027-01-18    | Planned      | Core RTL lint/CDC/UPF clean, DV functional coverage >= 90%, zero P0/P1 bugs, AMS co-simulation & RNM models verified |
+| M3  | Gate 3 - Netlist & Analog Layout Freeze| 2027-02-08    | Planned      | Synthesis + DFT netlist stable, EM extraction & Post-layout simulation passed                |
+| M4  | Gate 4 - Tape-out                     | 2027-02-28    | Planned      | P&R & Sign-off (STA/IR/EM/DRC/LVS) clean, RF/Analog LVS/DRC & EM sign-off clean            |
 
 ## Risk Register
 ### Risks
-- **R-001**
-  - **workstream:** Analog / Mixed-Signal
-  - **title:** PLL 鎖定時間與輸出 Jitter 規格尚未最終定案
-  - **severity:** High
-  - **blocks:** Front-end Top Integration & Clock Constraint
-  - **mitigation:** 先以保守 Jitter 預算建立 SDC 時序約束，並於 Spec Freeze 前確認
-  - **status:** Open
-
-- **R-002**
-  - **workstream:** RFIC
-  - **title:** PA 滿載發射時透過封裝與基板對 VCO 的 Injection Pulling 風險
-  - **severity:** High
-  - **blocks:** RF Floorplan & Top Integration
-  - **mitigation:** 採用 2x LO 頻率規劃並於 VCO 周圍配置 Deep N-Well 與 Guard Ring
-  - **status:** Open
+| ID    | Workstream               | Title                                                                 | Severity | Blocks                                   | Mitigation                                                                                   | Status |
+|-------|-------------------------|-----------------------------------------------------------------------|----------|------------------------------------------|---------------------------------------------------------------------------------------------|--------|
+| R-001 | Analog / Mixed-Signal   | PLL 鎖定時間與輸出 Jitter 規格尚未最終定案                          | High     | Front-end Top Integration & Clock Constraint | 先以保守 Jitter 預算建立 SDC 時序約束，並於 Spec Freeze 前確認                          | Open   |
+| R-002 | RFIC                    | PA 滿載發射時透過封裝與基板對 VCO 的 Injection Pulling 風險          | High     | RF Floorplan & Top Integration           | 採用 2x LO 頻率規劃並於 VCO 周圍配置 Deep N-Well 與 Guard Ring                          | Open   |
 
 ## DV Status
-- **code_coverage:** 72.5
-- **functional_coverage:** 68.0
-- **open_p0_bugs:** 0
-- **open_p1_bugs:** 1
-- **notes:** AXI burst boundary case 尚待 RTL 確認
+- **Code Coverage:** 72.5%
+- **Functional Coverage:** 68.0%
+- **Open P0 Bugs:** 0
+- **Open P1 Bugs:** 1
+- **Notes:** AXI burst boundary case 尚待 RTL 確認
 
 ## BE / DFT Status
-- **synthesis_clean:** true
-- **dft_scan_inserted:** false
-- **worst_negative_slack_ns:** -0.12
-- **total_negative_slack_ns:** -1.45
-- **drc_lvs_status:** Not Started
+- **Synthesis Clean:** true
+- **DFT Scan Inserted:** false
+- **Worst Negative Slack (ns):** -0.12
+- **Total Negative Slack (ns):** -1.45
+- **DRC LVS Status:** Not Started
 
 ## Open GitHub Issues
+- #12 [difficulty:nvidia-grade, blocker, workstream:architecture, workstream:fe] [Digital->Architecture] 多主控 AXI4 環境下的動態時序崩潰與功能失效風險
 - #11 [workstream:analog, difficulty:nvidia-grade, blocker] [Analog->Bandgap] Bandgap Reference 在高頻電磁干擾環境下的啟動失效與失調漂移問題
 - #10 [difficulty:nvidia-grade, blocker, workstream:architecture, workstream:fe] [Digital->Architecture] 跨電源域隔離與時序違規引發的數據損壞與功能失效問題
 - #9 [difficulty:nvidia-grade, blocker, workstream:architecture, workstream:fe] [Digital->Architecture] 跨邊界多主控 AXI4 環境下的時序競爭與死鎖風險
