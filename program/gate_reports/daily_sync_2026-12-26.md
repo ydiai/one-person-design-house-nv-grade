@@ -9,79 +9,80 @@
 **current_gate:** "gate_1_spec_freeze"  
 
 ### Milestones
-- **M1: Gate 1 - Spec Freeze**
-  - **target_date:** "2026-12-28"
-  - **status:** "In Progress"
-  - **dependencies:**
-    - "Architecture & Register Map signed off"
-    - "PLL, SAR ADC & RF Transceiver link budget frozen"
+- **M1:** Gate 1 - Spec Freeze  
+  - **target_date:** 2026-12-28  
+  - **status:** In Progress  
+  - **dependencies:**  
+    - Architecture & Register Map signed off  
+    - PLL, SAR ADC & RF Transceiver link budget frozen  
 
-- **M2: Gate 2 - RTL & AMS Behavioral Freeze**
-  - **target_date:** "2027-01-18"
-  - **status:** "Planned"
-  - **dependencies:**
-    - "Core RTL lint/CDC/UPF clean"
-    - "DV functional coverage >= 90%, zero P0/P1 bugs"
-    - "AMS co-simulation & RNM models verified"
+- **M2:** Gate 2 - RTL & AMS Behavioral Freeze  
+  - **target_date:** 2027-01-18  
+  - **status:** Planned  
+  - **dependencies:**  
+    - Core RTL lint/CDC/UPF clean  
+    - DV functional coverage >= 90%, zero P0/P1 bugs  
+    - AMS co-simulation & RNM models verified  
 
-- **M3: Gate 3 - Netlist & Analog Layout Freeze**
-  - **target_date:** "2027-02-08"
-  - **status:** "Planned"
-  - **dependencies:**
-    - "Synthesis + DFT netlist stable"
-    - "EM extraction & Post-layout simulation passed"
+- **M3:** Gate 3 - Netlist & Analog Layout Freeze  
+  - **target_date:** 2027-02-08  
+  - **status:** Planned  
+  - **dependencies:**  
+    - Synthesis + DFT netlist stable  
+    - EM extraction & Post-layout simulation passed  
 
-- **M4: Gate 4 - Tape-out**
-  - **target_date:** "2027-02-28"
-  - **status:** "Planned"
-  - **dependencies:**
-    - "P&R & Sign-off (STA/IR/EM/DRC/LVS) clean"
-    - "RF/Analog LVS/DRC & EM sign-off clean"
+- **M4:** Gate 4 - Tape-out  
+  - **target_date:** 2027-02-28  
+  - **status:** Planned  
+  - **dependencies:**  
+    - P&R & Sign-off (STA/IR/EM/DRC/LVS) clean  
+    - RF/Analog LVS/DRC & EM sign-off clean  
 
 ## Risk Register
 ### Risks
-- **R-001**
-  - **workstream:** "Analog / Mixed-Signal"
-  - **title:** "PLL 鎖定時間與輸出 Jitter 規格尚未最終定案"
-  - **severity:** "High"
-  - **blocks:** "Front-end Top Integration & Clock Constraint"
-  - **mitigation:** "先以保守 Jitter 預算建立 SDC 時序約束，並於 Spec Freeze 前確認"
-  - **status:** "Open"
+- **R-001:** 
+  - **workstream:** Analog / Mixed-Signal  
+  - **title:** PLL 鎖定時間與輸出 Jitter 規格尚未最終定案  
+  - **severity:** High  
+  - **blocks:** Front-end Top Integration & Clock Constraint  
+  - **mitigation:** 先以保守 Jitter 預算建立 SDC 時序約束，並於 Spec Freeze 前確認  
+  - **status:** Open  
 
-- **R-002**
-  - **workstream:** "RFIC"
-  - **title:** "PA 滿載發射時透過封裝與基板對 VCO 的 Injection Pulling 風險"
-  - **severity:** "High"
-  - **blocks:** "RF Floorplan & Top Integration"
-  - **mitigation:** "採用 2x LO 頻率規劃並於 VCO 周圍配置 Deep N-Well 與 Guard Ring"
-  - **status:** "Open"
+- **R-002:** 
+  - **workstream:** RFIC  
+  - **title:** PA 滿載發射時透過封裝與基板對 VCO 的 Injection Pulling 風險  
+  - **severity:** High  
+  - **blocks:** RF Floorplan & Top Integration  
+  - **mitigation:** 採用 2x LO 頻率規劃並於 VCO 周圍配置 Deep N-Well 與 Guard Ring  
+  - **status:** Open  
 
 ## DV Status
-- **code_coverage:** 72.5
-- **functional_coverage:** 68.0
-- **open_p0_bugs:** 0
-- **open_p1_bugs:** 1
-- **notes:** "AXI burst boundary case 尚待 RTL 確認"
+- **code_coverage:** 72.5  
+- **functional_coverage:** 68.0  
+- **open_p0_bugs:** 0  
+- **open_p1_bugs:** 1  
+- **notes:** AXI burst boundary case 尚待 RTL 確認  
 
 ## BE / DFT Status
-- **synthesis_clean:** true
-- **dft_scan_inserted:** false
-- **worst_negative_slack_ns:** -0.12
-- **total_negative_slack_ns:** -1.45
-- **drc_lvs_status:** "Not Started"
+- **synthesis_clean:** true  
+- **dft_scan_inserted:** false  
+- **worst_negative_slack_ns:** -0.12  
+- **total_negative_slack_ns:** -1.45  
+- **drc_lvs_status:** Not Started  
 
 ## Open GitHub Issues
-- #13 [] [Mixed-Signal->ADC] SAR ADC 在極端供電波動與高頻雜訊環境下的非線性失真與 ENOB 嚴重衰減問題
-- #12 [difficulty:nvidia-grade, blocker, workstream:architecture, workstream:fe] [Digital->Architecture] 多主控 AXI4 環境下的動態時序崩潰與功能失效風險
-- #11 [workstream:analog, difficulty:nvidia-grade, blocker] [Analog->Bandgap] Bandgap Reference 在高頻電磁干擾環境下的啟動失效與失調漂移問題
-- #10 [difficulty:nvidia-grade, blocker, workstream:architecture, workstream:fe] [Digital->Architecture] 跨電源域隔離與時序違規引發的數據損壞與功能失效問題
-- #9 [difficulty:nvidia-grade, blocker, workstream:architecture, workstream:fe] [Digital->Architecture] 跨邊界多主控 AXI4 環境下的時序競爭與死鎖風險
-- #8 [difficulty:nvidia-grade, blocker, workstream:RFIC, workstream:rf] [RF->Transceiver] 高頻 LNA 在跨頻段操作下的增益不穩定與雜訊指標崩潰問題
-- #7 [difficulty:nvidia-grade, blocker, workstream:rf] [RF->Transceiver] 強干擾環境下 RFIC 之增益壓縮與相位失真引起的相位噪聲爆炸性增長問題
-- #6 [] [Mixed-Signal->ADC] SAR ADC 在高頻信號下的 Charge Injection 與 Jitter 交互影響導致的 ENOB 嚴重下降問題
-- #5 [difficulty:nvidia-grade, blocker, workstream:RFIC, workstream:rf] [RF->Transceiver] TDD Transceiver 在高溫與高功率輸入下的增益壓縮與相位不穩定性問題
-- #4 [difficulty:nvidia-grade, blocker, workstream:RFIC, workstream:rf] [RF->Transceiver] PA 驅動下的 I/Q 不平衡與相位抖動引起的頻率擾動問題
-- #3 [difficulty:nvidia-grade, blocker, workstream:RFIC, workstream:rf] [RF->Transceiver] 高頻 LNA 與 TIA 在強干擾環境下的增益壓縮與相位失真問題
-- #2 [difficulty:nvidia-grade, blocker, workstream:architecture, workstream:fe] [Digital->Architecture] 多主控 AXI4 環境下的動態時序崩潰與數據損壞
-- #1 [workstream:analog, difficulty:nvidia-grade, blocker] [Analog->Signoff] Bandgap Start-up Bistability & LDO Load-Transient Ringing under Cold/SS Corner
+- #14 [] [Mixed-Signal->ADC] SAR ADC 在高頻共模噪聲干擾下的失真與 ENOB 崩潰問題  
+- #13 [] [Mixed-Signal->ADC] SAR ADC 在極端供電波動與高頻雜訊環境下的非線性失真與 ENOB 嚴重衰減問題  
+- #12 [difficulty:nvidia-grade, blocker, workstream:architecture, workstream:fe] [Digital->Architecture] 多主控 AXI4 環境下的動態時序崩潰與功能失效風險  
+- #11 [workstream:analog, difficulty:nvidia-grade, blocker] [Analog->Bandgap] Bandgap Reference 在高頻電磁干擾環境下的啟動失效與失調漂移問題  
+- #10 [difficulty:nvidia-grade, blocker, workstream:architecture, workstream:fe] [Digital->Architecture] 跨電源域隔離與時序違規引發的數據損壞與功能失效問題  
+- #9 [difficulty:nvidia-grade, blocker, workstream:architecture, workstream:fe] [Digital->Architecture] 跨邊界多主控 AXI4 環境下的時序競爭與死鎖風險  
+- #8 [difficulty:nvidia-grade, blocker, workstream:RFIC, workstream:rf] [RF->Transceiver] 高頻 LNA 在跨頻段操作下的增益不穩定與雜訊指標崩潰問題  
+- #7 [difficulty:nvidia-grade, blocker, workstream:rf] [RF->Transceiver] 強干擾環境下 RFIC 之增益壓縮與相位失真引起的相位噪聲爆炸性增長問題  
+- #6 [] [Mixed-Signal->ADC] SAR ADC 在高頻信號下的 Charge Injection 與 Jitter 交互影響導致的 ENOB 嚴重下降問題  
+- #5 [difficulty:nvidia-grade, blocker, workstream:RFIC, workstream:rf] [RF->Transceiver] TDD Transceiver 在高溫與高功率輸入下的增益壓縮與相位不穩定性問題  
+- #4 [difficulty:nvidia-grade, blocker, workstream:RFIC, workstream:rf] [RF->Transceiver] PA 驅動下的 I/Q 不平衡與相位抖動引起的頻率擾動問題  
+- #3 [difficulty:nvidia-grade, blocker, workstream:RFIC, workstream:rf] [RF->Transceiver] 高頻 LNA 與 TIA 在強干擾環境下的增益壓縮與相位失真問題  
+- #2 [difficulty:nvidia-grade, blocker, workstream:architecture, workstream:fe] [Digital->Architecture] 多主控 AXI4 環境下的動態時序崩潰與數據損壞  
+- #1 [workstream:analog, difficulty:nvidia-grade, blocker] [Analog->Signoff] Bandgap Start-up Bistability & LDO Load-Transient Ringing under Cold/SS Corner  
 ```
