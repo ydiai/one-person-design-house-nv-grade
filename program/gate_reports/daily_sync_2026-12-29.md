@@ -9,19 +9,19 @@
 **Current Gate:** gate_1_spec_freeze  
 
 ### Milestones
-| ID  | Name                               | Target Date  | Status       | Dependencies                                                       |
-|-----|------------------------------------|--------------|--------------|--------------------------------------------------------------------|
-| M1  | Gate 1 - Spec Freeze               | 2026-12-28   | In Progress  | Architecture & Register Map signed off, PLL, SAR ADC & RF Transceiver link budget frozen |
-| M2  | Gate 2 - RTL & AMS Behavioral Freeze| 2027-01-18   | Planned      | Core RTL lint/CDC/UPF clean, DV functional coverage >= 90%, zero P0/P1 bugs, AMS co-simulation & RNM models verified |
-| M3  | Gate 3 - Netlist & Analog Layout Freeze | 2027-02-08   | Planned      | Synthesis + DFT netlist stable, EM extraction & Post-layout simulation passed |
-| M4  | Gate 4 - Tape-out                  | 2027-02-28   | Planned      | P&R & Sign-off (STA/IR/EM/DRC/LVS) clean, RF/Analog LVS/DRC & EM sign-off clean |
+| ID  | Name                                   | Target Date   | Status       | Dependencies                                                         |
+|-----|----------------------------------------|---------------|--------------|----------------------------------------------------------------------|
+| M1  | Gate 1 - Spec Freeze                  | 2026-12-28    | In Progress   | Architecture & Register Map signed off, PLL, SAR ADC & RF Transceiver link budget frozen |
+| M2  | Gate 2 - RTL & AMS Behavioral Freeze   | 2027-01-18    | Planned      | Core RTL lint/CDC/UPF clean, DV functional coverage >= 90%, zero P0/P1 bugs, AMS co-simulation & RNM models verified |
+| M3  | Gate 3 - Netlist & Analog Layout Freeze| 2027-02-08    | Planned      | Synthesis + DFT netlist stable, EM extraction & Post-layout simulation passed |
+| M4  | Gate 4 - Tape-out                     | 2027-02-28    | Planned      | P&R & Sign-off (STA/IR/EM/DRC/LVS) clean, RF/Analog LVS/DRC & EM sign-off clean |
 
 ## Risk Register
 ### Risks
-| ID    | Workstream               | Title                                                                 | Severity | Blocks                                   | Mitigation                                                                 | Status |
-|-------|-------------------------|-----------------------------------------------------------------------|----------|------------------------------------------|---------------------------------------------------------------------------|--------|
-| R-001 | Analog / Mixed-Signal   | PLL 鎖定時間與輸出 Jitter 規格尚未最終定案                          | High     | Front-end Top Integration & Clock Constraint | 先以保守 Jitter 預算建立 SDC 時序約束，並於 Spec Freeze 前確認        | Open   |
-| R-002 | RFIC                    | PA 滿載發射時透過封裝與基板對 VCO 的 Injection Pulling 風險        | High     | RF Floorplan & Top Integration          | 採用 2x LO 頻率規劃並於 VCO 周圍配置 Deep N-Well 與 Guard Ring      | Open   |
+| ID    | Workstream               | Title                                                                 | Severity | Blocks                               | Mitigation                                                                                     | Status |
+|-------|-------------------------|-----------------------------------------------------------------------|----------|--------------------------------------|------------------------------------------------------------------------------------------------|--------|
+| R-001 | Analog / Mixed-Signal   | PLL 鎖定時間與輸出 Jitter 規格尚未最終定案                          | High     | Front-end Top Integration & Clock Constraint | 先以保守 Jitter 預算建立 SDC 時序約束，並於 Spec Freeze 前確認                           | Open   |
+| R-002 | RFIC                    | PA 滿載發射時透過封裝與基板對 VCO 的 Injection Pulling 風險         | High     | RF Floorplan & Top Integration       | 採用 2x LO 頻率規劃並於 VCO 周圍配置 Deep N-Well 與 Guard Ring                           | Open   |
 
 ## DV Status
 - **Code Coverage:** 72.5%
@@ -38,6 +38,7 @@
 - **DRC LVS Status:** Not Started
 
 ## Open GitHub Issues
+- #17 [] [Mixed-Signal->ADC] 高速 SAR ADC 在高溫環境下的輸入信號統計特性突變引發的背景校正收斂失敗問題
 - #16 [difficulty:nvidia-grade, blocker, workstream:architecture, workstream:fe] [Digital->Architecture] 跨時脈域寄存器依賴性導致的數據違規與時序崩潰風險
 - #15 [workstream:analog, difficulty:nvidia-grade, blocker] [Analog->LDO] LDO 在高頻開關電源干擾下的瞬態響應崩潰與偏壓漂移問題
 - #14 [] [Mixed-Signal->ADC] SAR ADC 在高頻共模噪聲干擾下的失真與 ENOB 崩潰問題
